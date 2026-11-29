@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Менің жұмысым | Үй Шебері{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/staff.css">
+<section class="main-section staff-page">
+    <div class="container stack master-workspace">
+        <header class="master-header page-header">
+            <h1>Менің жұмысым</h1>
+            <p>Тағайындалған өтінімдерді қарап, диагностика мен жөндеу барысын тіркеңіз.</p>
+            <dl class="master-metrics" aria-label="Менің өтінімдерімнің мәртебесі">
+                <div><dt>Кезекте</dt><dd data-count="queued">{{ counts.new + counts.accepted }}</dd></div>
+                <div><dt>Жөндеуде</dt><dd data-count="in_progress">{{ counts.in_progress }}</dd></div>
+                <div><dt>Дайын</dt><dd data-count="ready">{{ counts.ready }}</dd></div>
+            </dl>
+        </header>
+
+        <form class="panel filter-form master-filter" action="/staff" method="get">
+            <div class="field">
+                <label for="master-search">Өтінімді іздеу</label>
+                <input id="master-search" name="q" type="search" value="{{ q }}" maxlength="100" placeholder="Нөмірі, клиент немесе техника">
+            </div>
+            <div class="field">
+                <label for="master-status">Мәртебе</label>
+                <select id="master-status" name="status">
+                    <option value="">Барлық мәртебе</option>
+                    {% for key, label in statuses.items() %}
+                        <option value="{{ key }}"{% if key == selected_status %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button" type="submit">Іздеу</button>
+            {% if q or selected_status %}<a class="button secondary" href="/staff">Тазарту</a>{% endif %}
+        </form>
+
+        {% for heading_id, title, group in [('active-work', 'Ағымдағы өтінімдер', active_repairs), ('closed-work', 'Жабылған өтінімдер', closed_repairs)] %}
+            {% if group %}
+                <section aria-labelledby="{{ heading_id }}">
+                    <h2 id="{{ heading_id }}">{{ title }}</h2>
+                    <ul class="master-cards">
+                        {% for repair in group %}
+                            <li class="panel master-card">
+                                <div class="master-card-heading">
+                                    <a href="/staff/requests/{{ repair.code }}"><strong>{{ repair.code }}</strong></a>
+                                    <span class="status {{ repair.status }}">{{ statuses[repair.status] }}</span>
+                                </div>
+                                <div>
+                                    <h3>{{ repair.brand }}{% if repair.model %} {{ repair.model }}{% endif %}</h3>
+                                    {% if repair.items %}
+                                        <p class="muted">{{ repair.items[0].service_name }}{% if repair.items|length > 1 %} және тағы {{ repair.items|length - 1 }} қызмет{% endif %}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="master-card-meta">
+                                    <p>{{ methods[repair.method] }}{% if repair.preferred_date %} · {{ repair.preferred_date|date_kk }}{% endif %}</p>
+                                    <p>{{ repair.contact_name }} · <a href="tel:{{ repair.phone }}">{{ repair.phone }}</a></p>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+        {% endfor %}
+
+        {% if not filtered_total %}
+            <div class="panel empty-state">
+                {% if q or selected_status %}<p>Іздеу шарттарына сәйкес өтінімдер табылмады.</p>
+                {% else %}<p>Сізге әзірге өтінім тағайындалған жоқ.</p>{% endif %}
+            </div>
+        {% endif %}
+        {% if pages > 1 %}
+            <nav class="form-actions" aria-label="Өтінімдер беттері">
+                {% if page > 1 %}<a class="button secondary small" href="/staff?q={{ q|urlencode }}&amp;status={{ selected_status }}&amp;page={{ page - 1 }}">Алдыңғы</a>{% endif %}
+                <span class="muted">{{ page }} / {{ pages }}</span>
+                {% if page < pages %}<a class="button secondary small" href="/staff?q={{ q|urlencode }}&amp;status={{ selected_status }}&amp;page={{ page + 1 }}">Келесі</a>{% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

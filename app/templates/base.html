@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="kk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Тұрмыстық техниканы жөндеуге өтінім беріп, оның күйін онлайн бақылаңыз.">
+    <title>{% block title %}Үй Шебері{% endblock %}</title>
+    <link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Мазмұнға өту</a>
+    <header class="site-header">
+        <div class="container header-content">
+            <a class="wordmark" href="/">
+                <span class="brand-symbol" aria-hidden="true"></span>
+                <span>Үй Шебері</span>
+            </a>
+            <nav class="primary-nav" aria-label="Негізгі мәзір">
+                <a href="/services"{% if request.url.path.startswith('/services') %} aria-current="page"{% endif %}>Қызметтер</a>
+                <a href="/masters"{% if request.url.path.startswith('/masters') %} aria-current="page"{% endif %}>Шеберлер</a>
+                <a href="/track"{% if request.url.path == '/track' %} aria-current="page"{% endif %}>Күйін тексеру</a>
+                <a href="/cart"{% if request.url.path == '/cart' %} aria-current="page"{% endif %}>Өтінім тізімі{% if cart_count %} <span class="cart-count">{{ cart_count }}</span>{% endif %}</a>
+            </nav>
+            <div class="header-actions">
+                {% if user %}
+                    {% if user.role == 'admin' %}
+                        <a class="header-login" href="/staff">Басқару панелі</a>
+                    {% elif user.role == 'master' %}
+                        <a class="header-login" href="/staff">Менің жұмысым</a>
+                    {% else %}
+                        <a class="header-login" href="/cabinet">Жеке кабинет</a>
+                    {% endif %}
+                    <form class="inline-form" method="post" action="/logout">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="text-button">Шығу</button>
+                    </form>
+                {% else %}
+                    <a class="header-login" href="/login">Кіру</a>
+                    <a class="button small" href="/requests/new">Өтінім беру</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    <main id="main">
+        {% if flash %}
+            <div class="container flash-container">
+                <div class="notice" role="status">{{ flash }}</div>
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <a class="wordmark" href="/">
+                <span class="brand-symbol" aria-hidden="true"></span>
+                <span>Үй Шебері</span>
+            </a>
+            <p class="footer-caption">Тұрмыстық техниканы жөндеуге өтінім беру жүйесі</p>
+            <nav class="footer-nav" aria-label="Қосымша мәзір">
+                <a href="/services">Қызметтер</a>
+                <a href="/masters">Шеберлер</a>
+                <a href="/reviews">Пікірлер</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

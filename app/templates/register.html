@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Тіркелу | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container auth-layout">
+        <div class="page-header">
+            <h1>Тіркелу</h1>
+            <p>Жөндеуге берген өтінімдеріңізді бір жерден бақылаңыз.</p>
+        </div>
+        <form class="panel" method="post" action="/register">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+            <div class="form-fields">
+                <div class="field">
+                    <label for="full-name">Аты-жөніңіз</label>
+                    <input id="full-name" name="full_name" value="{{ values.full_name or '' }}" autocomplete="name" minlength="2" maxlength="100" required>
+                </div>
+                <div class="field">
+                    <label for="email">Электрондық пошта</label>
+                    <input id="email" name="email" type="email" value="{{ values.email or '' }}" autocomplete="email" maxlength="254" required>
+                </div>
+                <div class="field">
+                    <label for="phone">Телефон нөмірі</label>
+                    <input id="phone" name="phone" type="tel" value="{{ values.phone or '' }}" placeholder="+7 700 000 00 00" autocomplete="tel" minlength="10" maxlength="25" required>
+                </div>
+                <div class="field">
+                    <label for="password">Құпиясөз</label>
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-help" required>
+                    <small id="password-help">Кемінде 8 таңба енгізіңіз.</small>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Тіркелу</button>
+            </div>
+            <p class="form-note">Тіркелгіңіз бар ма? <a href="/login">Кіру</a></p>
+        </form>
+    </div>
+</section>
+{% endblock %}

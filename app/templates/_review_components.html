@@ -1,0 +1,51 @@
+{% macro avatar(name) %}
+    <span class="master-avatar" aria-hidden="true">{% for word in name.split()[:2] %}{{ word[0]|upper }}{% endfor %}</span>
+{% endmacro %}
+
+{% macro rating_summary(master) %}
+    {% if master.average_rating is not none %}
+        <p class="master-rating"><span class="review-stars" aria-hidden="true">★</span> <strong>{{ ('%.1f'|format(master.average_rating))|replace('.', ',') }} / 5</strong> · {{ master.review_count }} пікір</p>
+    {% else %}
+        <p class="master-rating">Әзірге пікір жоқ</p>
+    {% endif %}
+{% endmacro %}
+
+{% macro master_card(master, allow_booking=false, heading_tag='h2') %}
+    <article class="panel master-card">
+        <div class="master-identity">
+            {{ avatar(master.full_name) }}
+            <div>
+                <{{ heading_tag }}><a href="/masters/{{ master.id }}">{{ master.full_name }}</a></{{ heading_tag }}>
+                {{ rating_summary(master) }}
+            </div>
+        </div>
+        {% if allow_booking %}
+            <a class="button small secondary" href="/requests/new?master={{ master.id }}">Осы шеберді таңдау</a>
+        {% endif %}
+    </article>
+{% endmacro %}
+
+{% macro stars(rating) %}
+    <span class="review-stars" role="img" aria-label="5 жұлдыздың {{ rating }}-і"><span aria-hidden="true">{{ '★' * rating }}<span class="empty-star">{{ '☆' * (5 - rating) }}</span></span></span>
+{% endmacro %}
+
+{% macro review_card(review, active_master_ids, include_master=true) %}
+    <article class="panel review-card">
+        <div class="review-card-header">
+            <strong class="review-card-author">{{ review.reviewer_name }}</strong>
+            {{ stars(review.stars) }}
+        </div>
+        <p class="review-comment">{{ review.comment }}</p>
+        <p class="review-meta">
+            {% if include_master %}
+                {% if review.master_id in active_master_ids %}
+                    <a href="/masters/{{ review.master_id }}">{{ review.master_name }}</a>
+                {% else %}
+                    <span>{{ review.master_name }}</span>
+                {% endif %}
+            {% endif %}
+            <span>{{ review.service_names|join(', ') }}</span>
+            <time datetime="{{ review.created_at.isoformat() }}Z">{{ review.created_at|date_kk }}</time>
+        </p>
+    </article>
+{% endmacro %}

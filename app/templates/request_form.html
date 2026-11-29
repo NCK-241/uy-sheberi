@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Жөндеуге өтінім беру | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Жөндеуге өтінім беру</h1>
+            <p>Техниканың ақауын және сізге қолайлы жөндеу тәсілін көрсетіңіз.</p>
+        </div>
+        <div class="form-layout">
+            <form class="panel" method="post" action="/requests/new">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if cart_lines %}<input type="hidden" name="cart" value="1">{% endif %}
+                {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+                <h2>Техника және ақау</h2>
+                <div class="form-grid">
+                    {% if not cart_lines %}
+                        <div class="field full">
+                            <label for="service-id">Жөндеу қызметі</label>
+                            <select id="service-id" name="service_id" required>
+                                <option value="">Қызметті таңдаңыз</option>
+                                {% for service in services %}
+                                    <option value="{{ service.id }}"{% if (values.service_id|string) == (service.id|string) %} selected{% endif %}>{{ service.name }} · {{ service.price_from|money }} бастап</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    {% endif %}
+                    <div class="field">
+                        <label for="brand">Маркасы</label>
+                        <input id="brand" name="brand" value="{{ values.brand or '' }}" maxlength="80" placeholder="Мысалы, LG" required>
+                    </div>
+                    <div class="field">
+                        <label for="model">Моделі <span class="optional">(міндетті емес)</span></label>
+                        <input id="model" name="model" value="{{ values.model or '' }}" maxlength="80" placeholder="Мысалы, F2J3NS0W">
+                    </div>
+                    <div class="field full">
+                        <label for="description">Ақау сипаттамасы</label>
+                        <textarea id="description" name="description" rows="4" minlength="10" maxlength="1200" required placeholder="Техника қашан және қалай істен шықты?">{{ values.description or '' }}</textarea>
+                        {% if cart_lines|length > 1 %}<small>Әр техникадағы ақауды сипаттаңыз.</small>{% endif %}
+                    </div>
+                </div>
+                <hr class="form-divider">
+                <h2>Байланыс және жөндеу тәсілі</h2>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="contact-name">Аты-жөніңіз</label>
+                        <input id="contact-name" name="contact_name" value="{{ values.contact_name or '' }}" autocomplete="name" minlength="2" maxlength="100" required>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Телефон нөмірі</label>
+                        <input id="phone" type="tel" name="phone" value="{{ values.phone or '' }}" autocomplete="tel" minlength="10" maxlength="25" placeholder="+7 700 000 00 00" required>
+                    </div>
+                    <div class="field">
+                        <label for="method">Жөндеу тәсілі</label>
+                        <select name="method" id="method" required>
+                            <option value="">Тәсілді таңдаңыз</option>
+                            {% for code, label in method_labels.items() %}
+                                <option value="{{ code }}"{% if values.method == code %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="preferred-date">Қолайлы күн <span class="optional">(міндетті емес)</span></label>
+                        <input id="preferred-date" type="date" name="preferred_date" value="{{ values.preferred_date or '' }}">
+                    </div>
+                    <div class="field full">
+                        <label for="address">Мекенжай</label>
+                        <input id="address" name="address" value="{{ values.address or '' }}" maxlength="300" autocomplete="street-address" aria-describedby="address-help">
+                        <small id="address-help">Маман үйге келетін болса, мекенжайды көрсетіңіз.</small>
+                    </div>
+                    {% if masters %}
+                        <div class="field full">
+                            <label for="preferred-master">Қалаған шебер <span class="optional">(міндетті емес)</span></label>
+                            <select id="preferred-master" name="preferred_master_id" aria-describedby="preferred-master-help">
+                                <option value="">Шеберді әкімші тағайындайды</option>
+                                {% for master in masters %}
+                                    <option value="{{ master.id }}"{% if (values.preferred_master_id|string) == (master.id|string) %} selected{% endif %}>{{ master.full_name }}{% if master.average_rating is not none %} · {{ ('%.1f'|format(master.average_rating))|replace('.', ',') }} / 5{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <small id="preferred-master-help">Қолжетімді шеберді әкімші бекітеді. <a href="/masters">Рейтинг пен пікірлерді қарау</a></small>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Өтінімді жіберу</button>
+                    {% if cart_lines %}<a class="button secondary" href="/cart">Тізімге қайту</a>{% endif %}
+                </div>
+            </form>
+            <aside class="panel aside-panel">
+                {% if cart_lines %}
+                    <h2>Таңдалған қызметтер</h2>
+                    <ul class="checkout-lines">
+                        {% for line in cart_lines %}
+                            <li><span>{{ line.service.name }} × {{ line.quantity }}</span> <strong>{{ line.subtotal|money }} бастап</strong></li>
+                        {% endfor %}
+                    </ul>
+                    <hr class="form-divider">
+                {% endif %}
+                <h2>Өтінімді бақылау</h2>
+                <p>Жіберілген өтінімге нөмір беріледі. Жөндеудің күйін сол нөмір және осы нысанда көрсеткен телефоныңыз арқылы тексере аласыз.</p>
+                <p>Нақты баға диагностикадан кейін анықталады.</p>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

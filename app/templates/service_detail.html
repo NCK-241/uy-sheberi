@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_category_media.html" import category_media %}
+{% block title %}{{ service.name }} | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header">
+            <a class="back-link" href="/services?category={{ service.category.slug }}">Қызметтерге қайту</a>
+            <p class="catalog-category">{{ service.category.name }}</p>
+            <h1>{{ service.name }}</h1>
+        </div>
+        <div class="form-layout">
+            <article class="panel service-detail-card">
+                {{ category_media(service.category) }}
+                <div class="service-detail-copy">
+                    <h2>Қызмет сипаттамасы</h2>
+                    <p class="description">{{ service.description }}</p>
+                    <p>Өтінімде техниканың маркасы мен ақау белгілерін көрсетіңіз. Мамандар диагностикадан кейін жөндеу құнын нақтылайды.</p>
+                </div>
+            </article>
+            <aside class="panel aside-panel">
+                <h2>Бастапқы баға</h2>
+                <p class="catalog-price">{{ service.price_from|money }} бастап</p>
+                <form method="post" action="/cart/add">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="service_id" value="{{ service.id }}">
+                    <div class="field quantity-field">
+                        <label for="quantity">Саны</label>
+                        <input type="number" name="quantity" id="quantity" min="1" max="10" value="1" required>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button" type="submit">Тізімге қосу</button>
+                        <a class="button secondary" href="/requests/new?service={{ service.id }}">Өтінім беру</a>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

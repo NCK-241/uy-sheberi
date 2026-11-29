@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Өтінім күйін тексеру | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Өтінім күйін тексеру</h1>
+            <p>Өтінім нөмірін және өтінімде көрсетілген телефонды енгізіңіз.</p>
+        </div>
+        <div class="form-layout">
+            <div>
+                <form class="panel" method="post" action="/track">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+                    <div class="form-fields">
+                        <div class="field">
+                            <label for="code">Өтінім нөмірі</label>
+                            <input id="code" name="code" value="{{ values.code or '' }}" placeholder="US-A1B2C3D4" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="11" maxlength="11" required>
+                        </div>
+                        <div class="field">
+                            <label for="phone">Телефон нөмірі</label>
+                            <input id="phone" name="phone" type="tel" value="{{ values.phone or '' }}" placeholder="+7 700 000 00 00" autocomplete="tel" minlength="10" maxlength="25" required>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button" type="submit">Өтінімді табу</button>
+                    </div>
+                </form>
+                {% if repair %}
+                    <section class="panel tracking-result" aria-labelledby="tracking-result-title">
+                        <div class="result-header">
+                            <h2 id="tracking-result-title">Өтінім табылды</h2>
+                            <span class="status {{ repair.status }}">{{ status_labels.get(repair.status, repair.status) }}</span>
+                        </div>
+                        <dl class="data-list">
+                            <div>
+                                <dt>Қызмет</dt>
+                                <dd>{{ repair.items[0].service_name }}{% if repair.items|length > 1 %} және тағы {{ repair.items|length - 1 }} қызмет{% endif %}</dd>
+                            </div>
+                            <div><dt>Өтінім күні</dt><dd>{{ repair.created_at|date_kk }}</dd></div>
+                        </dl>
+                        {% if repair.events %}
+                            <h3 class="timeline-heading">Күй тарихы</h3>
+                            <ol class="timeline">
+                                {% for event in repair.events %}
+                                    <li class="timeline-item">
+                                        <strong>{{ status_labels.get(event.status, event.status) }}</strong>
+                                        <time datetime="{{ event.created_at.isoformat() }}Z">{{ event.created_at|date_kk }}</time>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% endif %}
+                        {% if can_review %}
+                            <div class="form-actions"><a class="button" href="/requests/{{ repair.code }}/review">Пікір қалдыру</a></div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+            <aside class="panel aside-panel">
+                <h2>Өтінім нөмірі қайда жазылған?</h2>
+                <p>Нөмір өтінім жіберілгеннен кейін экранда көрсетіледі. Жеке кабинеттен де табуға болады.</p>
+                {% if user and user.role == 'client' %}
+                    <a href="/cabinet">Жеке кабинетке өту</a>
+                {% elif not user %}
+                    <a href="/login">Жеке кабинетке кіру</a>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

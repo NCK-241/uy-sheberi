@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_review_components.html" import stars %}
+{% block title %}Жөндеуді бағалау | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container auth-layout">
+        <div class="page-header">
+            <h1>Жөндеуді бағалау</h1>
+            <p>{{ repair.code }} · {{ repair.items|map(attribute='service_name')|join(', ') }}</p>
+            {% if repair.master %}<p>Шебер — {{ repair.master.full_name }}</p>{% endif %}
+        </div>
+        {% if review %}
+            <article class="panel" aria-labelledby="review-saved-title">
+                {% if error %}
+                    <div class="notice error" role="alert" id="review-saved-title">{{ error }}</div>
+                {% else %}
+                    <div class="notice success" role="status" id="review-saved-title">Бұл жөндеу туралы пікіріңіз сақталды.</div>
+                {% endif %}
+                <p>{{ stars(review.stars) }}</p>
+                <p class="review-comment">{{ review.comment }}</p>
+                <a class="button secondary" href="/reviews">Басқа пікірлерді оқу</a>
+            </article>
+        {% else %}
+            <form class="panel" method="post" action="/requests/{{ repair.code }}/review">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+                <div class="form-fields">
+                    <fieldset class="review-fieldset">
+                        <legend class="field-label">Бағаңыз</legend>
+                        <div class="rating-options">
+                            {% for rating in range(1, 6) %}
+                                <label class="rating-option" for="rating-{{ rating }}">
+                                    <input id="rating-{{ rating }}" type="radio" name="stars" value="{{ rating }}" aria-label="{{ rating }} жұлдыз"{% if (values.stars|string) == (rating|string) %} checked{% endif %} required>
+                                    <span>{{ rating }}</span><span class="review-stars" aria-hidden="true">★</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+                    <div class="field">
+                        <label for="comment">Пікіріңіз</label>
+                        <textarea id="comment" name="comment" rows="5" minlength="5" maxlength="1000" aria-describedby="comment-help" required>{{ values.comment or '' }}</textarea>
+                        <small id="comment-help">Пікір сайтта жарияланады. Телефон мен мекенжайды жазбаңыз.</small>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Пікірді жариялау</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

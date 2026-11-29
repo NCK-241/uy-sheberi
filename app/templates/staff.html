@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Жұмыс панелі | Үй Шебері{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/staff.css">
+<section class="main-section staff-page">
+    <div class="container stack">
+        <header class="page-header page-header-row">
+            <div>
+                <h1>Өтінімдерді басқару</h1>
+                <p>Өтінімдерді қарап, шебер тағайындаңыз және жөндеу барысын бақылаңыз.</p>
+            </div>
+            <div class="button-row">
+                <a class="button secondary" href="/docs">API құжаттамасы</a>
+                <a class="button" href="/staff/catalog">Каталогты басқару</a>
+            </div>
+        </header>
+
+        <div class="workflow-grid staff-metrics">
+            {% for value, label in [(total, 'Барлық өтінім'), (counts.new, 'Жаңа өтінім'), (counts.in_progress, 'Жөнделіп жатыр')] %}
+                <div class="panel">
+                    <p class="muted">{{ label }}</p>
+                    <p class="staff-metric-value">{{ value }}</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <section class="panel" aria-labelledby="staff-queue-title">
+            <div class="page-header-row">
+                <h2 id="staff-queue-title">Өтінімдер</h2>
+                <p class="muted">Табылғаны {{ filtered_total }}</p>
+            </div>
+            <form class="filter-form" action="/staff" method="get">
+                <div class="field">
+                    <label for="staff-search">Өтінімді іздеу</label>
+                    <input id="staff-search" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Нөмірі, аты немесе техника маркасы">
+                </div>
+                <div class="field">
+                    <label for="staff-status">Мәртебе</label>
+                    <select id="staff-status" name="status">
+                        <option value="">Барлық мәртебе</option>
+                        {% for key, label in statuses.items() %}
+                            <option value="{{ key }}"{% if key == selected_status %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="button" type="submit">Іздеу</button>
+                {% if q or selected_status %}<a class="button secondary" href="/staff">Тазарту</a>{% endif %}
+            </form>
+
+            {% if repairs %}
+                <div class="table-wrap staff-queue-table" role="region" tabindex="0" aria-label="Өтінімдер кестесі">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Өтінім</th><th scope="col">Техника және қызмет</th>
+                                <th scope="col">Клиент</th><th scope="col">Мәртебе</th>
+                                <th scope="col">Шебер</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for repair in repairs %}
+                                <tr>
+                                    <td>
+                                        <a href="/staff/requests/{{ repair.code }}"><strong>{{ repair.code }}</strong></a>
+                                        <br><span class="muted">{{ repair.created_at|date_kk }}</span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ repair.brand }}{% if repair.model %} {{ repair.model }}{% endif %}</strong>
+                                        {% if repair.items %}<br><span class="muted">{{ repair.items[0].service_name }}{% if repair.items|length > 1 %} және тағы {{ repair.items|length - 1 }} қызмет{% endif %}</span>{% endif %}
+                                    </td>
+                                    <td>{{ repair.contact_name }}<br><span class="muted">{{ repair.phone }}</span></td>
+                                    <td><span class="status {{ repair.status }}">{{ statuses[repair.status] }}</span></td>
+                                    <td>{{ repair.master.full_name if repair.master else 'Тағайындалмады' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="request-list staff-cards">
+                    {% for repair in repairs %}
+                        <li class="request-card">
+                            <div class="staff-card-heading">
+                                <a href="/staff/requests/{{ repair.code }}"><strong>{{ repair.code }}</strong></a>
+                                <span class="status {{ repair.status }}">{{ statuses[repair.status] }}</span>
+                            </div>
+                            <p><strong>{{ repair.brand }}{% if repair.model %} {{ repair.model }}{% endif %}</strong>{% if repair.items %} · {{ repair.items[0].service_name }}{% if repair.items|length > 1 %} және тағы {{ repair.items|length - 1 }} қызмет{% endif %}{% endif %}</p>
+                            <p>{{ repair.contact_name }} · {{ repair.phone }}</p>
+                            <p>{{ repair.master.full_name if repair.master else 'Шебер тағайындалмады' }}</p>
+                            <p>{{ repair.created_at|date_kk }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if pages > 1 %}
+                    <nav class="form-actions" aria-label="Өтінімдер беттері">
+                        {% if page > 1 %}<a class="button secondary small" href="/staff?q={{ q|urlencode }}&amp;status={{ selected_status }}&amp;page={{ page - 1 }}">Алдыңғы</a>{% endif %}
+                        <span class="muted">{{ page }} / {{ pages }}</span>
+                        {% if page < pages %}<a class="button secondary small" href="/staff?q={{ q|urlencode }}&amp;status={{ selected_status }}&amp;page={{ page + 1 }}">Келесі</a>{% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="empty-state"><p>Өтінімдер табылмады.</p></div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

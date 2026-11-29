@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Өтінім тізімі | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header">
+            <h1>Өтінім тізімі</h1>
+            <p>Таңдалған қызметтерді тексеріп, оларды бір өтініммен жіберіңіз.</p>
+        </div>
+        {% if lines %}
+            <div class="form-layout">
+                <ul class="cart-list">
+                    {% for line in lines %}
+                        <li class="panel cart-line">
+                            <div>
+                                <p class="catalog-category">{{ line.service.category.name }}</p>
+                                <h2><a href="/services/{{ line.service.id }}">{{ line.service.name }}</a></h2>
+                                <p class="muted">{{ line.service.price_from|money }} бастап / дана</p>
+                            </div>
+                            <div class="cart-line-amount">
+                                <p class="catalog-price">{{ line.subtotal|money }} бастап</p>
+                                <form class="quantity-form" method="post" action="/cart/update">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="service_id" value="{{ line.service.id }}">
+                                    <div class="field quantity-field">
+                                        <label for="quantity-{{ line.service.id }}">Саны</label>
+                                        <input id="quantity-{{ line.service.id }}" type="number" name="quantity" value="{{ line.quantity }}" min="1" max="10" required>
+                                    </div>
+                                    <button class="button small secondary" type="submit">Өзгерту</button>
+                                </form>
+                                <form class="inline-form" method="post" action="/cart/remove">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="service_id" value="{{ line.service.id }}">
+                                    <button class="text-button cart-remove" type="submit">Алып тастау</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <aside class="panel aside-panel">
+                    <h2>Жалпы бастапқы құн</h2>
+                    <p class="catalog-price">{{ total|money }} бастап</p>
+                    <p>Нақты сома диагностикадан кейін белгіленеді.</p>
+                    <a class="button" href="/requests/new?cart=1">Өтінімді рәсімдеу</a>
+                </aside>
+            </div>
+        {% else %}
+            <div class="panel empty-state">
+                <h2>Тізім бос</h2>
+                <p>Өтінім рәсімдеу үшін жөндеу қызметтерін таңдаңыз.</p>
+                <a class="button" href="/services">Қызметтерді қарау</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

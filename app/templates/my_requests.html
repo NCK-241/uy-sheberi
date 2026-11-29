@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Менің өтінімдерім | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header page-header-row">
+            <div>
+                <h1>Менің өтінімдерім</h1>
+                {% if user %}<p>{{ user.full_name }}</p>{% endif %}
+            </div>
+            <a class="button" href="/requests/new">Өтінім беру</a>
+        </div>
+        {% if repairs %}
+            <ul class="request-list">
+                {% for repair in repairs %}
+                    <li class="request-card">
+                        <div>
+                            <h2>
+                                <a href="/requests/{{ repair.code }}">{{ repair.items[0].service_name }}{% if repair.items|length > 1 %} және тағы {{ repair.items|length - 1 }} қызмет{% endif %}</a>
+                            </h2>
+                            <p>{{ repair.code }} · {{ repair.created_at|date_kk }}</p>
+                        </div>
+                        <div class="request-card-action">
+                            <span class="status {{ repair.status }}">{{ status_labels.get(repair.status, repair.status) }}</span>
+                            <a class="button small secondary" href="/requests/{{ repair.code }}">Толығырақ</a>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="panel empty-state">
+                <h2>Әзірге өтінім жоқ</h2>
+                <p>Қызметті таңдаңыз немесе жаңа өтінім беріңіз.</p>
+                <a class="button secondary" href="/services">Қызметтерді қарау</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

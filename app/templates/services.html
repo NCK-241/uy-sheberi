@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_category_media.html" import category_media %}
+{% block title %}Жөндеу қызметтері | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        {% set selected_category = categories|selectattr('slug', 'equalto', filters.category)|first %}
+        <div class="page-header{% if selected_category %} catalog-header-with-media{% endif %}">
+            <div>
+                <h1>{% if selected_category %}{{ selected_category.name }}{% else %}Жөндеу қызметтері{% endif %}</h1>
+                <p>{% if selected_category and selected_category.description %}{{ selected_category.description }}{% else %}Қызметті техника түрі, атауы немесе бастапқы бағасы бойынша табыңыз.{% endif %}</p>
+            </div>
+            {% if selected_category %}{{ category_media(selected_category) }}{% endif %}
+        </div>
+        <form class="panel filter-form" method="get" action="/services">
+            <div class="field">
+                <label for="q">Қызметті іздеу</label>
+                <input id="q" name="q" type="search" value="{{ filters.q or '' }}" maxlength="100" placeholder="Қызмет атауы">
+            </div>
+            <div class="field">
+                <label for="category">Техника түрі</label>
+                <select id="category" name="category">
+                    <option value="">Барлығы</option>
+                    {% for category in categories %}
+                        <option value="{{ category.slug }}"{% if filters.category == category.slug %} selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="max-price">Ең жоғары баға, ₸</label>
+                <input id="max-price" name="max_price" type="number" min="0" max="99999999" step="1" value="{{ filters.max_price }}" placeholder="Мысалы, 15000">
+            </div>
+            <button class="button" type="submit">Іздеу</button>
+            {% if filters.q or filters.category or filters.max_price %}
+                <a class="button secondary" href="/services">Тазарту</a>
+            {% endif %}
+        </form>
+        {% if not filters.category and not filters.q and not filters.max_price and page == 1 %}
+            <nav aria-label="Техника түрлері" class="catalog-category-nav">
+                <ul class="service-grid">
+                    {% for category in categories %}
+                        <li>
+                            <a class="service-item category-card" href="/services?category={{ category.slug }}">
+                                {{ category_media(category) }}
+                                <span class="category-card-name">{{ category.name }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        {% endif %}
+        {% if services %}
+            <p class="catalog-count">{{ total }} қызмет табылды</p>
+            <div class="catalog-grid">
+                {% for service in services %}
+                    <article class="panel catalog-card">
+                        <p class="catalog-category">{{ service.category.name }}</p>
+                        <h2><a href="/services/{{ service.id }}">{{ service.name }}</a></h2>
+                        <p class="catalog-description">{{ service.description }}</p>
+                        <p class="catalog-price">{{ service.price_from|money }} бастап</p>
+                        <div class="button-row">
+                            <a class="button small secondary" href="/services/{{ service.id }}">Толығырақ</a>
+                            <form class="inline-form" method="post" action="/cart/add">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <input type="hidden" name="service_id" value="{{ service.id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button class="button small" type="submit">Тізімге қосу</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            {% if page_count > 1 %}
+                <nav class="pagination" aria-label="Қызмет беттері">
+                    {% if page > 1 %}<a class="button small secondary" href="{{ page_url(page - 1) }}">Алдыңғы</a>{% endif %}
+                    <span aria-live="polite">{{ page }} / {{ page_count }} бет</span>
+                    {% if page < page_count %}<a class="button small secondary" href="{{ page_url(page + 1) }}">Келесі</a>{% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="panel empty-state">
+                <h2>Қызмет табылмады</h2>
+                <p>Іздеу сөзін немесе баға шегін өзгертіңіз.</p>
+                <a class="button secondary" href="/services">Барлық қызметтер</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

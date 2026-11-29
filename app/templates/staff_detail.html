@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ repair.code }} өтінімі | Үй Шебері{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/static/staff.css">
+<section class="main-section staff-page">
+    <div class="container">
+        <header class="page-header page-header-row">
+            <div>
+                <a class="back-link" href="/staff">← {{ 'Өтінімдерге қайту' if user.role == 'admin' else 'Менің жұмысым' }}</a>
+                <h1>{{ repair.code }} өтінімі</h1>
+                <p>{{ repair.created_at|date_kk }} · {{ repair.brand }}{% if repair.model %} {{ repair.model }}{% endif %}</p>
+            </div>
+            <span class="status {{ repair.status }}">{{ statuses[repair.status] }}</span>
+        </header>
+        {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+
+        <div class="detail-grid">
+            <div class="stack">
+                <section class="panel">
+                    <h2>Өтінім деректері</h2>
+                    <dl class="data-list">
+                        <div><dt>Клиент</dt><dd>{{ repair.contact_name }}</dd></div>
+                        <div><dt>Телефон</dt><dd><a href="tel:{{ repair.phone }}">{{ repair.phone }}</a></dd></div>
+                        <div><dt>Қызмет көрсету түрі</dt><dd>{{ methods[repair.method] }}</dd></div>
+                        <div><dt>Қалаған күні</dt><dd>{{ repair.preferred_date|date_kk }}</dd></div>
+                        {% if repair.address %}<div class="full"><dt>Мекенжай</dt><dd>{{ repair.address }}</dd></div>{% endif %}
+                        {% if user.role == 'admin' %}
+                            <div><dt>Тағайындалған шебер</dt><dd>{{ repair.master.full_name if repair.master else 'Тағайындалмады' }}</dd></div>
+                            {% if preferred_master %}<div><dt>Клиент таңдаған шебер</dt><dd>{{ preferred_master.full_name }}</dd></div>{% endif %}
+                        {% endif %}
+                        <div><dt>Жөндеу бағасы</dt><dd>{{ repair.price_estimate|money if repair.price_estimate is not none else 'Белгіленбеді' }}</dd></div>
+                        <div class="full"><dt>Ақаудың сипаттамасы</dt><dd class="description">{{ repair.description }}</dd></div>
+                    </dl>
+                </section>
+
+                <section class="panel">
+                    <h2>Таңдалған қызметтер</h2>
+                    <div class="table-wrap" role="region" tabindex="0" aria-label="Таңдалған қызметтер кестесі">
+                        <table class="data-table">
+                            <thead><tr><th scope="col">Қызмет</th><th scope="col">Саны</th><th scope="col">Бірлік бағасы</th></tr></thead>
+                            <tbody>
+                                {% for item in repair.items %}
+                                    <tr><td>{{ item.service_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price|money }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stack">
+                {% if repair.status not in ('completed', 'cancelled') %}
+                    <section class="panel" aria-labelledby="update-repair-title">
+                        <h2 id="update-repair-title">Өтінімді жаңарту</h2>
+                        <form action="/staff/requests/{{ repair.code }}/update" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="form-fields">
+                                {% if user.role == 'admin' %}
+                                    <div class="field">
+                                        <label for="staff-master">Жауапты шебер</label>
+                                        {% set preferred_available = preferred_master and preferred_master.is_active and preferred_master.role == 'master' %}
+                                        {% set default_master = repair.master_id or (preferred_master.id if preferred_available else none) %}
+                                        {% set selected_master = fields.get('master_id', default_master|string if default_master else '') %}
+                                        <select id="staff-master" name="master_id">
+                                            <option value="">Тағайындалмады</option>
+                                            {% if repair.master and not repair.master.is_active %}
+                                                <option value="{{ repair.master.id }}"{% if repair.master.id|string == selected_master %} selected{% endif %}>{{ repair.master.full_name }} (белсенді емес)</option>
+                                            {% endif %}
+                                            {% for master in masters %}
+                                                <option value="{{ master.id }}"{% if master.id|string == selected_master %} selected{% endif %}>{{ master.full_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        {% if not repair.master_id and preferred_available %}
+                                            <small>Клиент таңдаған шебер көрсетілген. Қажет болса басқасын таңдаңыз.</small>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                {% if choices %}
+                                    <div class="field">
+                                        <label for="staff-next-status">Мәртебе</label>
+                                        <select id="staff-next-status" name="status">
+                                            <option value="">{{ statuses[repair.status] }} (ағымдағы)</option>
+                                            {% for key in choices %}<option value="{{ key }}"{% if key == fields.get('status') %} selected{% endif %}>{{ statuses[key] }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                {% endif %}
+                                <div class="field">
+                                    <label for="staff-price">Жөндеу бағасы, ₸</label>
+                                    <input id="staff-price" name="price_estimate" type="number" min="0" max="{{ max_price }}" step="1" value="{{ fields.get('price_estimate', repair.price_estimate if repair.price_estimate is not none else '') }}">
+                                </div>
+                                <div class="field">
+                                    <label for="staff-note">Диагностика немесе жөндеу туралы жазба</label>
+                                    <textarea id="staff-note" name="note" maxlength="600" rows="3">{{ fields.get('note', '') }}</textarea>
+                                    <small>Жазба өтінім тарихында клиентке де көрінеді.</small>
+                                </div>
+                            </div>
+                            <div class="form-actions"><button class="button" type="submit">Өзгерісті сақтау</button></div>
+                        </form>
+                    </section>
+                {% endif %}
+
+                <section class="panel">
+                    <h2>Өтінім тарихы</h2>
+                    <ol class="timeline">
+                        {% for event in events %}
+                            <li class="timeline-item">
+                                <strong>{{ statuses[event.status] }}</strong>
+                                <time datetime="{{ event.created_at.isoformat() }}Z">{{ event.created_at|date_kk }}</time>
+                                {% if event.note %}<p class="description">{{ event.note }}</p>{% endif %}
+                            </li>
+                        {% else %}
+                            <li>Әзірге өзгерістер жоқ.</li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Кіру | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container auth-layout">
+        <div class="page-header">
+            <h1>Тіркелгіге кіру</h1>
+            <p>Өтінімдеріңізді жеке кабинеттен қараңыз.</p>
+        </div>
+        <form class="panel" method="post" action="/login">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+            <div class="form-fields">
+                <div class="field">
+                    <label for="email">Электрондық пошта</label>
+                    <input id="email" name="email" type="email" value="{{ values.email or '' }}" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Құпиясөз</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="button" type="submit">Кіру</button>
+            </div>
+            <p class="form-note">Тіркелгіңіз жоқ па? <a href="/register">Тіркелу</a></p>
+        </form>
+    </div>
+</section>
+{% endblock %}

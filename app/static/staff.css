@@ -1,0 +1,150 @@
+.staff-page .stack {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.staff-page .panel {
+    min-width: 0;
+}
+
+.staff-page summary {
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.staff-page .data-table td:first-child a {
+    white-space: nowrap;
+}
+
+.staff-metrics .muted {
+    margin: 0;
+}
+
+.staff-metrics .staff-metric-value {
+    color: var(--ink);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 750;
+    line-height: 1.2;
+    margin: .35rem 0 0;
+}
+
+.staff-page .staff-cards {
+    display: none;
+}
+
+.master-workspace {
+    max-width: 1024px;
+}
+
+.master-header {
+    margin: 0;
+}
+
+.master-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 1.25rem 0 0;
+    padding: .95rem 0;
+    border-block: 1px solid var(--border);
+}
+
+.master-metrics div {
+    padding: 0 clamp(.5rem, 3vw, 1.4rem);
+    border-inline-start: 1px solid var(--border);
+}
+
+.master-metrics div:first-child {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+}
+
+.master-metrics dt,
+.master-card-meta {
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.master-metrics dd {
+    margin: .15rem 0 0;
+    font-size: 1.65rem;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.master-filter {
+    margin: 0;
+}
+
+.master-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+    gap: .85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.master-card {
+    display: grid;
+    gap: .85rem;
+    align-content: start;
+    padding: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.master-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem .75rem;
+}
+
+.master-card h3 {
+    margin: 0 0 .15rem;
+}
+
+.master-card p {
+    margin: 0;
+}
+
+.master-card-meta {
+    display: grid;
+    gap: .22rem;
+    padding-top: .7rem;
+    border-top: 1px solid var(--border);
+}
+
+@media (max-width: 730px) {
+    .staff-page .staff-queue-table {
+        display: none;
+    }
+
+    .staff-page .staff-cards {
+        display: grid;
+    }
+
+    .staff-cards .request-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .8rem;
+    }
+
+    .staff-card-heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .35rem .6rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .staff-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .45rem;
+    }
+
+    .staff-metrics .panel {
+        padding: .6rem;
+        font-size: .8rem;
+    }
+}

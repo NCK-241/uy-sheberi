@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_review_components.html" import avatar, rating_summary, review_card %}
+{% block title %}{{ master.full_name }} | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header">
+            <a class="back-link" href="/masters">Шеберлерге қайту</a>
+        </div>
+        <section class="panel master-profile-heading section-header-row">
+            <div class="master-identity">
+                {{ avatar(master.full_name) }}
+                <div>
+                    <h1>{{ master.full_name }}</h1>
+                    {{ rating_summary(master) }}
+                </div>
+            </div>
+            <a class="button" href="/requests/new?master={{ master.id }}">Осы шеберді таңдау</a>
+        </section>
+        <section aria-labelledby="master-reviews-title">
+            <div class="section-heading">
+                <h2 id="master-reviews-title">Клиенттердің пікірлері</h2>
+                <p>Пікірлер аяқталған жөндеу өтінімдері бойынша қалдырылды.</p>
+            </div>
+            {% if reviews %}
+                <div class="review-grid">
+                    {% for review in reviews %}{{ review_card(review, [], include_master=false) }}{% endfor %}
+                </div>
+            {% else %}
+                <div class="panel empty-state"><p>Бұл шеберге әзірге пікір қалдырылмаған.</p></div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

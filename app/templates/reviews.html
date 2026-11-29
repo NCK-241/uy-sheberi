@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_review_components.html" import review_card %}
+{% block title %}Жөндеу туралы пікірлер | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header page-header-row">
+            <div>
+                <h1>Жөндеу туралы пікірлер</h1>
+                <p>Клиенттер жөндеу аяқталғаннан кейін шебердің жұмысына баға беріп, пікір қалдырады.</p>
+            </div>
+            <a class="button secondary" href="/masters">Шеберлерді қарау</a>
+        </div>
+        {% if reviews %}
+            {% if demo_mode %}<p class="muted">Демо режимінде үлгі пікірлер бар.</p>{% endif %}
+            <div class="review-grid">
+                {% for review in reviews %}{{ review_card(review, active_master_ids) }}{% endfor %}
+            </div>
+        {% else %}
+            <div class="panel empty-state">
+                <h2>Әзірге пікір жоқ</h2>
+                <a class="button secondary" href="/track">Өтінім күйін тексеру</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

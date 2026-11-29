@@ -1,0 +1,9 @@
+{% macro category_media(category) %}
+    <span class="category-media" aria-hidden="true">
+        {% if category.slug in ('kir-zhugu', 'tonazytkysh', 'ydys-zhuu', 'pesh', 'konditsioner', 'shagyn-tehnika') %}
+            <img src="/static/img/categories/{{ category.slug }}.webp" alt="" width="508" height="508" loading="lazy" decoding="async">
+        {% else %}
+            <span class="device-icon {{ category.icon }}"></span>
+        {% endif %}
+    </span>
+{% endmacro %}

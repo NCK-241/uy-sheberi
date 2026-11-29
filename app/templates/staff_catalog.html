@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Каталогты басқару | Үй Шебері{% endblock %}
+
+{% macro category_fields(prefix, category=none) %}
+    {% set icons = {'other': 'Жалпы белгіше', 'washer': 'Кір жуғыш машина', 'fridge': 'Тоңазытқыш', 'dishwasher': 'Ыдыс жуғыш машина', 'oven': 'Пеш', 'ac': 'Кондиционер', 'tv': 'Теледидар'} %}
+    <div class="form-grid">
+        <div class="field">
+            <label for="{{ prefix }}-name">Санат атауы</label>
+            <input id="{{ prefix }}-name" name="name" value="{{ category.name if category else '' }}" minlength="2" maxlength="100" required>
+        </div>
+        <div class="field">
+            <label for="{{ prefix }}-slug">Мекенжай коды</label>
+            <input id="{{ prefix }}-slug" name="slug" value="{{ category.slug if category else '' }}" minlength="2" maxlength="60" pattern="[a-z0-9]+(?:\x2d[a-z0-9]+)*" placeholder="kir-zhugysh" required>
+        </div>
+        <div class="field full">
+            <label for="{{ prefix }}-icon">Белгіше</label>
+            <select id="{{ prefix }}-icon" name="icon">
+                {% if category and category.icon not in icons %}<option value="{{ category.icon }}" selected>Ағымдағы белгіше</option>{% endif %}
+                {% for key, label in icons.items() %}<option value="{{ key }}"{% if category and category.icon == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field full">
+            <label for="{{ prefix }}-description">Сипаттама</label>
+            <textarea id="{{ prefix }}-description" name="description" maxlength="300" rows="2">{{ category.description if category else '' }}</textarea>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro service_fields(prefix, categories, max_price, service=none) %}
+    <div class="form-grid">
+        <div class="field full">
+            <label for="{{ prefix }}-name">Қызмет атауы</label>
+            <input id="{{ prefix }}-name" name="name" value="{{ service.name if service else '' }}" minlength="2" maxlength="120" required>
+        </div>
+        <div class="field">
+            <label for="{{ prefix }}-category">Санат</label>
+            <select id="{{ prefix }}-category" name="category_id" required>
+                <option value="">Санатты таңдаңыз</option>
+                {% for category in categories if category.is_active or (service and category.id == service.category_id) %}
+                    <option value="{{ category.id }}"{% if service and service.category_id == category.id %} selected{% endif %}>{{ category.name }}{% if not category.is_active %} (мұрағатта){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="{{ prefix }}-price">Бастапқы баға, ₸</label>
+            <input id="{{ prefix }}-price" name="price_from" type="number" min="0" max="{{ max_price }}" step="1" value="{{ service.price_from if service else '' }}" required>
+        </div>
+        <div class="field full">
+            <label for="{{ prefix }}-description">Сипаттама</label>
+            <textarea id="{{ prefix }}-description" name="description" maxlength="1500" rows="3">{{ service.description if service else '' }}</textarea>
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro archive_form(collection, item, csrf_token, disabled=false) %}
+    <form class="inline-form" action="/staff/catalog/{{ collection }}/{{ item.id }}/{{ 'archive' if item.is_active else 'restore' }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button small {{ 'danger' if item.is_active else 'secondary' }}" type="submit"{% if disabled %} disabled{% endif %}>
+            {{ 'Мұрағатқа жіберу' if item.is_active else 'Қалпына келтіру' }}
+        </button>
+    </form>
+{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/staff.css">
+<section class="main-section staff-page">
+    <div class="container">
+        <header class="page-header">
+            <a class="back-link" href="/staff">← Өтінімдерге қайту</a>
+            <h1>Каталогты басқару</h1>
+            <p>Мұрағаттағы санаттар мен қызметтер каталогта көрсетілмейді. Бұрынғы өтінімдердегі қызметтер сақталады.</p>
+        </header>
+
+        <div class="detail-grid">
+            <section class="stack" aria-labelledby="catalog-services-title">
+                <div class="panel">
+                    <h2 id="catalog-services-title">Қызметтер</h2>
+                    {% if categories|selectattr('is_active')|list %}
+                        <details>
+                            <summary>Жаңа қызмет қосу</summary>
+                            <form action="/staff/catalog/services" method="post">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <div class="form-note">{{ service_fields('new-service', categories, max_price) }}</div>
+                                <div class="form-actions"><button class="button" type="submit">Қызмет қосу</button></div>
+                            </form>
+                        </details>
+                    {% else %}
+                        <p class="muted">Қызмет қосу үшін алдымен белсенді санат жасаңыз.</p>
+                    {% endif %}
+                </div>
+
+                {% for service in services %}
+                    <details class="panel">
+                        <summary>
+                            <strong>{{ service.name }}</strong>
+                            {% if not service.is_active %}
+                                <span class="status cancelled">Мұрағатта</span>
+                            {% elif not service.category.is_active %}
+                                <span class="status cancelled">Санат мұрағатта</span>
+                            {% endif %}
+                            <span class="muted"> · {{ service.category.name }} · {{ service.price_from|money }}</span>
+                        </summary>
+                        <form action="/staff/catalog/services/{{ service.id }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="form-note">{{ service_fields('service-' ~ service.id, categories, max_price, service) }}</div>
+                            <div class="form-actions"><button class="button small" type="submit">Сақтау</button></div>
+                        </form>
+                        <div class="form-actions">
+                            {{ archive_form('services', service, csrf_token, not service.is_active and not service.category.is_active) }}
+                            {% if not service.is_active and not service.category.is_active %}<span class="muted">Алдымен санатты қалпына келтіріңіз.</span>{% endif %}
+                        </div>
+                    </details>
+                {% else %}
+                    <p class="muted">Қызметтер әлі қосылмаған.</p>
+                {% endfor %}
+            </section>
+
+            <section class="stack" aria-labelledby="catalog-categories-title">
+                <div class="panel">
+                    <h2 id="catalog-categories-title">Санаттар</h2>
+                    <details>
+                        <summary>Жаңа санат қосу</summary>
+                        <form action="/staff/catalog/categories" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="form-note">{{ category_fields('new-category') }}</div>
+                            <div class="form-actions"><button class="button" type="submit">Санат қосу</button></div>
+                        </form>
+                    </details>
+                </div>
+
+                {% for category in categories %}
+                    <details class="panel">
+                        <summary>
+                            <strong>{{ category.name }}</strong>
+                            {% if not category.is_active %}<span class="status cancelled">Мұрағатта</span>{% endif %}
+                        </summary>
+                        <form action="/staff/catalog/categories/{{ category.id }}" method="post">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <div class="form-note">{{ category_fields('category-' ~ category.id, category) }}</div>
+                            <div class="form-actions"><button class="button small" type="submit">Сақтау</button></div>
+                        </form>
+                        <div class="form-actions">{{ archive_form('categories', category, csrf_token) }}</div>
+                    </details>
+                {% endfor %}
+            </section>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_review_components.html" import stars %}
+{% block title %}{{ repair.code }} өтінімі | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header page-header-row">
+            <div>
+                {% if user and user.role == 'client' %}<a class="back-link" href="/cabinet">Өтінімдеріме қайту</a>{% endif %}
+                <h1>{{ repair.code }} өтінімі</h1>
+                <p>{{ repair.created_at|date_kk }}</p>
+            </div>
+            <span class="status {{ repair.status }}">{{ status_labels.get(repair.status, repair.status) }}</span>
+        </div>
+        {% if created %}
+            <div class="notice success" role="status">
+                Өтінім қабылданды. Күйін тексеру үшін <strong>{{ repair.code }}</strong> нөмірін сақтап алыңыз.
+            </div>
+        {% endif %}
+        <div class="detail-grid">
+            <div class="stack">
+                <article class="panel">
+                    <h2>Өтінім мәліметтері</h2>
+                    <dl class="data-list">
+                        {% if repair.items|length == 1 %}
+                            <div><dt>Техника түрі</dt><dd>{{ repair.service.category.name }}</dd></div>
+                            <div><dt>Қызмет</dt><dd>{{ repair.items[0].service_name }}</dd></div>
+                        {% endif %}
+                        <div><dt>Маркасы</dt><dd>{{ repair.brand }}</dd></div>
+                        {% if repair.model %}<div><dt>Моделі</dt><dd>{{ repair.model }}</dd></div>{% endif %}
+                        <div class="full"><dt>Ақау сипаттамасы</dt><dd class="description">{{ repair.description }}</dd></div>
+                        <div><dt>Жөндеу тәсілі</dt><dd>{{ method_labels.get(repair.method, repair.method) }}</dd></div>
+                        {% if repair.preferred_date %}<div><dt>Қолайлы күн</dt><dd>{{ repair.preferred_date|date_kk }}</dd></div>{% endif %}
+                        {% if repair.address %}<div class="full"><dt>Мекенжай</dt><dd>{{ repair.address }}</dd></div>{% endif %}
+                        <div><dt>Байланыс тұлғасы</dt><dd>{{ repair.contact_name }}</dd></div>
+                        <div><dt>Телефон нөмірі</dt><dd>{{ repair.phone }}</dd></div>
+                        {% if (not user or user.role != 'master') and repair.preferred_master and (not repair.master or repair.preferred_master.id != repair.master.id) %}
+                            <div><dt>Қалаған шебер</dt><dd>{{ repair.preferred_master.full_name }}</dd></div>
+                        {% endif %}
+                        {% if repair.master %}<div><dt>Тағайындалған шебер</dt><dd>{{ repair.master.full_name }}</dd></div>{% endif %}
+                        {% if repair.price_estimate is not none %}<div><dt>Алдын ала құны</dt><dd>{{ repair.price_estimate|money }} бастап</dd></div>{% endif %}
+                    </dl>
+                </article>
+                {% if repair.items %}
+                    <section class="panel">
+                        <h2>Таңдалған қызметтер</h2>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead><tr><th scope="col">Қызмет</th><th scope="col">Саны</th><th scope="col">Бастапқы баға</th></tr></thead>
+                                <tbody>
+                                    {% for item in repair.items %}
+                                        <tr><td>{{ item.service_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price|money }} бастап</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                {% endif %}
+                {% if review or can_review %}
+                    <section class="panel">
+                        <h2>Жөндеу туралы пікір</h2>
+                        {% if review %}
+                            <p>{{ stars(review.stars) }}</p>
+                            <p class="review-comment">{{ review.comment }}</p>
+                        {% else %}
+                            <p>Шебердің жұмысын бағалап, жөндеу туралы пікіріңізді қалдырыңыз.</p>
+                            <a class="button" href="/requests/{{ repair.code }}/review">Пікір қалдыру</a>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+            <div class="stack">
+                <section class="panel">
+                    <h2>Күй тарихы</h2>
+                    {% if repair.events %}
+                        <ol class="timeline">
+                            {% for event in repair.events %}
+                                <li class="timeline-item">
+                                    <strong>{{ status_labels.get(event.status, event.status) }}</strong>
+                                    <time datetime="{{ event.created_at.isoformat() }}Z">{{ event.created_at|date_kk }}</time>
+                                    {% if event.note %}<p class="description">{{ event.note }}</p>{% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    {% endif %}
+                </section>
+                {% if can_cancel %}
+                    <section class="panel">
+                        <h2>Өтінімді басқару</h2>
+                        <form method="post" action="/requests/{{ repair.code }}/cancel">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="button danger" type="submit">Өтінімнен бас тарту</button>
+                        </form>
+                    </section>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

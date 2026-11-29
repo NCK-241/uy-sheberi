@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_review_components.html" import master_card %}
+{% block title %}Жөндеу шеберлері | Үй Шебері{% endblock %}
+{% block content %}
+<section class="main-section">
+    <div class="container">
+        <div class="page-header page-header-row">
+            <div>
+                <h1>Жөндеу шеберлері</h1>
+                <p>Рейтинг пен клиент пікірлерін қарап, өтінімде өзіңізге ұнаған шеберді көрсетіңіз.</p>
+            </div>
+            <a class="button secondary" href="/reviews">Клиенттердің пікірлері</a>
+        </div>
+        {% if masters %}
+            <div class="master-grid">
+                {% for master in masters %}{{ master_card(master, allow_booking=true) }}{% endfor %}
+            </div>
+        {% else %}
+            <div class="panel empty-state">
+                <h2>Қазір шебер таңдау қолжетімсіз</h2>
+                <p>Өтінім жіберсеңіз, шеберді әкімші тағайындайды.</p>
+                <a class="button" href="/requests/new">Өтінім беру</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
